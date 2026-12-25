@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>拾字 · 耳熟能详</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#193e3b;--rust:#ac452e;--song:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;--paper:#faf6e9}
+body{margin:0;background:linear-gradient(#f9f3e2,#eef0df 48%,#c6d9cc);color:var(--ink);font:15px system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;cursor:pointer;touch-action:manipulation;border:none;padding:0;color:inherit;background:none}
+button:focus-visible{outline:3px solid #df8237}button:active{transform:translateY(1px)}button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+#land{position:fixed;bottom:0;width:100%;height:64vh;z-index:-1}
+main{margin:auto;max-width:620px;height:100vh;height:100dvh;min-height:510px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:7px;padding:max(9px,env(safe-area-inset-top)) 13px max(10px,env(safe-area-inset-bottom))}
+header,nav,.row,.tools,.title{display:flex;align-items:center;justify-content:space-between}
+header{padding:0 3px;height:61px}
+h1{font:900 33px var(--song);letter-spacing:3px;margin:0}
+.seal{font: bold 11px var(--song);line-height:1.18;color:#fff5db;background:var(--rust);border-radius:4px;padding:3px;box-shadow:inset 0 0 0 1px #ad4932,inset 0 0 0 2px #f1c3a2;transform:rotate(4deg)}
+#series{font:600 14px var(--song);letter-spacing:2px}
+nav{gap:6px}nav button,.close{border-radius:50%;width:40px;height:40px;display:grid;place-items:center;border:1px solid #244b4229;background:#fff9}
+svg.icon{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#stage{min-height:0;min-width:0;display:grid;place-items:center;position:relative;border-block:1px solid #45695833}
+#board{display:grid;grid-auto-rows:var(--u);position:relative;isolation:isolate}
+.square,.tile{font:700 min(calc(var(--u)*.62),36px)/1 var(--song);display:grid;place-items:center;position:relative;border-radius:16%;margin:1.5px;background:#fffcf0;box-shadow:0 2px 0 #c9bfa8,0 4px 8px #3c4f3415,inset 0 0 0 1px #d8cfb8}
+.square.hole{color:#155d54;background:#dfebe0;box-shadow:inset 0 1px 4px #43634c22,inset 0 0 0 1px #799c8c}
+.square.hole:empty:after{content:'';height:11%;aspect-ratio:1;background:#91aa99;border-radius:100%}
+.square.lit{background:#f7e6bd}
+.square.good{background:#c9e4cc;color:#225444}
+.square.bad{border-bottom:3px solid #c76946}
+.square.pick,.tile.pick{background:#b0492f;color:white;box-shadow:0 2px 0 #80321f,0 0 0 2px #ffedce}
+.square.pick:empty:after{background:#ffe8bb}
+.animal svg{width:93%;height:93%;position:absolute}
+#dock{min-width:0}
+#notice{min-height:35px;display:grid;place-items:center;text-align:center;font-weight:550;font-size:14px;color:#173c36;text-shadow:0 1px 3px white;letter-spacing:.3px}
+.tools{margin:0 auto 10px;gap:6px}
+.tools button,.tools span{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-height:40px;flex:1;border-radius:12px;font-size:14px;background:#fffaf0d6;border:1px solid #35574e33}
+.tools span{background:#234c46;color:#faf4dd;font-variant-numeric:tabular-nums}
+.tools button:last-child{color:#993d24}
+#tray{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:13px;background:linear-gradient(130deg,#285751,#163934);border-radius:21px;box-shadow:0 6px 16px #183f3925,inset 0 0 0 5px #234843,inset 0 0 0 6px #ffffff2b}
+.tile{font-size:clamp(22px,3.35vh,30px);height:clamp(36px,5.7dvh,54px);border-radius:9px;box-shadow:0 3px 0 #cabc9e,inset 0 0 0 1px #f7f0d9;margin:0 0 2px}
+aside{color:#345752;text-align:center;font-size:11px;margin-top:9px}
+dialog{color:var(--ink);width:min(91%,364px);border:1px solid #e8d9bb;border-radius:24px;padding:23px;background:var(--paper);box-shadow:0 20px 70px #10292340;max-height:90dvh}
+dialog::backdrop{background:#112e2b75;backdrop-filter:blur(4px)}
+h2{font:700 26px var(--song);margin:5px 0 9px}p{line-height:1.75;margin:12px 0}
+strong{color:var(--rust)}.action{background:#25534b;color:white;width:100%;min-height:48px;border-radius:13px;margin-top:10px}
+.light{background:#e2eadf;color:var(--ink)}
+#win,#zoom{text-align:center}#win small{letter-spacing:4px;color:var(--rust)}
+#zpic svg{width:132px;margin-top:15px}#zpic{font:700 42px var(--song)}
+#stamp{display:inline-block;font:bold 22px/1.1 var(--song);border:3px double var(--rust);color:var(--rust);transform:rotate(-9deg);border-radius:8px;padding:6px;margin:0 0 12px}
+#list{line-height:1.9;font:600 18px/1.8 var(--song);display:grid;grid-template-columns:1fr 1fr;letter-spacing:2px}
+input{accent-color:#22534c;width:19px;height:19px;vertical-align:middle}
+#bird{width:73px;height:51px;margin-left:10px}
+@media(max-height:730px){header{height:46px}main{gap:3px}#notice{min-height:29px;font-size:13px}.tools{margin-bottom:5px}.tile{height:36px}#tray{gap:5px;padding:10px}aside{margin-top:4px}}
+@media(max-width:360px){#bird{display:none}.tools button{font-size:13px;gap:1px}}
+@media(min-width:760px),(orientation:landscape) and (min-width:510px){
+ main{max-width:1020px;grid-template-columns:minmax(0,1.38fr) minmax(230px,1fr);grid-template-rows:auto 1fr;column-gap:24px;min-height:320px}
+ header{grid-column:1/-1}#stage{height:100%;max-height:680px;align-self:center;border-bottom:none}#dock{align-self:center}#notice{min-height:46px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ main{padding-block:4px;gap:3px 14px}header{height:38px}h1{font-size:25px}#bird,aside{display:none}nav button{height:34px;width:34px}.tile{height:clamp(30px,10dvh,44px);font-size:21px}.tools button,.tools span{min-height:32px;font-size:12px;gap:1px}#tray{padding:9px;gap:4px}#notice{min-height:32px;font-size:12px}
+}
+@media(orientation:portrait) and (max-height:760px){
+ #tray{grid-template-columns:repeat(6,1fr);gap:5px;padding:9px}
+ .tile{height:clamp(34px,6.2dvh,42px);font-size:22px}
+ .square{margin:1px}
+}
+@media(orientation:portrait) and (max-height:620px){
+ header{height:40px}#notice{font-size:12px;min-height:24px}aside{display:none}
+ .tools span,.tools button{min-height:34px}
+ main{padding-block:5px;gap:2px}
+}
+@media(max-height:400px) and (orientation:landscape){#tray{grid-template-columns:repeat(6,1fr)}}
+#hint.finish{background:var(--rust);color:#fff}
+main{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+@media(orientation:landscape) and (max-height:560px){
+ main{min-height:240px;padding-block:max(3px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom))}
+}
+@media(orientation:landscape) and (max-height:330px){
+ main{grid-template-rows:1fr;grid-template-columns:1fr 1fr;gap:10px}
+ header{position:absolute;top:4px;right:max(12px,env(safe-area-inset-right));width:44%;height:30px}
+ header h1{font-size:21px}
+ #dock{margin-top:34px}#notice{min-height:24px}.tools{margin-bottom:3px}
+ .tile{height:clamp(29px,12dvh,38px)}#tray{gap:3px;padding:7px}
+}
+button{-webkit-touch-callout:none}
+</style>
+<svg id="land" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+<path fill="#c4d5c3" opacity=".5" d="M0 180Q100 86 140 123T210 136L290 177Q330 190 435 190T634 152Q800 92 882 140L1000 87V600H0Z"/>
+<path fill="#83aa9e" opacity=".32" d="M0 119Q58 134 104 167T200 207T340 265L680 305Q780 251 854 200T1000 173V600H0Z"/>
+<path fill="#f3f2de" opacity=".52" d="M0 290L1000 247V600H0Z"/>
+<path fill="#528474" opacity=".3" d="M0 222Q90 240 164 311L410 462L670 408Q878 327 928 284L1000 256V600H0Z"/>
+<path fill="#326356" opacity=".24" d="M0 335Q70 340 220 452L518 586L740 490Q889 392 1000 366V600H0Z"/>
+</svg>
+<main>
+<header><div class=title><h1>拾字</h1><span class=seal>壹<br>辑</span>
+<svg id=bird viewBox="0 0 100 64" aria-hidden="true">
+<circle fill="#d97652" cx="65" cy="25" r="20"/>
+<path d="M2 62Q24 50 53 51L84 46M19 54L33 40M53 51L66 41" stroke="#4b5941" stroke-width="2" fill="none"/>
+<path fill="#577663" d="M31 44Q14 44 10 31Q26 32 31 44M22 55Q31 45 44 59Q30 62 22 55M65 49Q82 50 88 58Q72 58 65 49M67 48Q85 35 99 43Q90 49 67 48"/>
+<path fill="#183f39" d="M32 43L7 31L41 35Q49 14 61 24L66 31L74 35L65 36Q60 55 32 43"/>
+<path fill="#fff9e8" d="M40 44Q50 41 54 30L65 35Q59 53 40 44"/>
+<path fill="#718b75" d="M49 32Q42 46 26 37Z"/><circle cx="59" cy="29" r="1.6" fill="white"/>
+</svg></div>
+<div id=series></div>
+<nav><button aria-label=玩法 id=help></button><button aria-label=设置 id=prefs></button></nav></header>
+<section id=stage><div id=board></div></section>
+<section id=dock>
+<div id=notice role=status></div>
+<div class=tools><span id=count></span><button id=undo>撤销</button><button id=erase>清除</button><button id=hint>提示</button></div>
+<div id=tray></div>
+<aside>Created by ChatGPT &amp; Michael Huang</aside>
+</section>
+</main>
+<dialog id=panel><div class=row><h2 id=label></h2><button class=close aria-label=关闭 onclick="this.closest('dialog').close()">✕</button></div>
+<div id=rules><p>从左往右、从上往下，每四格组成一个成语。交叉处共用同一个字。</p><p><strong>点空格，再点汉字</strong>，反过来也行。字可以反复用，想改就直接替换。</p><p>整条填完才检查。绿色代表词库认得这个成语，交叉处还可能要改。橙线表示值得再想想。</p><p>点「提示」找突破口，再点一次揭晓一个字。可无限使用。遇到小动物，长按放大。</p></div>
+<div id=settings hidden><p><label><input type=checkbox id=reduce> 减少动效</label></p><button class="action light" onclick="shareGame()">分享给朋友</button><p id=storage></p><button class="action light" id=reset>清空本局填写</button><p>拾字 · 第一辑「耳熟能详」<br>20 局试玩版　V1.04<br>ChatGPT &amp; Michael Huang</p></div>
+<div id=resetAsk hidden><p>保留已通关记录，本局从头再来？</p><button class=action id=yes>重新开始本局</button></div>
+<button class=action id=ok>继续玩</button></dialog>
+<dialog id=zoom><div id=zpic></div><button class=action onclick="this.closest('dialog').close()">看清了</button></dialog>
+<dialog id=win><div id=stamp>妙手<br>成章</div><div><small id=chapter></small></div><h2 id=headline></h2><p id=sub></p><div id=list></div><button id=next class=action>再拾一局</button><button id=review class="action light">回看棋盘</button><button class="action light" onclick="shareGame()">分享给朋友</button></dialog>
+<script>
+const data=/*LEVELS*/;
+/*GAME*/
+</script></html>

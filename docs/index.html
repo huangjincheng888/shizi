@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; worker-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>拾字 · 耳熟能详</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#193e3b;--rust:#ac452e;--song:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;--paper:#faf6e9}
+body{margin:0;background:linear-gradient(#f9f3e2,#eef0df 48%,#c6d9cc);color:var(--ink);font:15px system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;cursor:pointer;touch-action:manipulation;border:none;padding:0;color:inherit;background:none}
+button:focus-visible{outline:3px solid #df8237}button:active{transform:translateY(1px)}button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+#land{position:fixed;bottom:0;width:100%;height:64vh;z-index:-1}
+main{margin:auto;max-width:620px;height:100vh;height:100dvh;min-height:510px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:7px;padding:max(9px,env(safe-area-inset-top)) 13px max(10px,env(safe-area-inset-bottom))}
+header,nav,.row,.tools,.title{display:flex;align-items:center;justify-content:space-between}
+header{padding:0 3px;height:61px}
+h1{font:900 33px var(--song);letter-spacing:3px;margin:0}
+.seal{font: bold 11px var(--song);line-height:1.18;color:#fff5db;background:var(--rust);border-radius:4px;padding:3px;box-shadow:inset 0 0 0 1px #ad4932,inset 0 0 0 2px #f1c3a2;transform:rotate(4deg)}
+#series{font:600 14px var(--song);letter-spacing:2px}
+nav{gap:6px}nav button,.close{border-radius:50%;width:40px;height:40px;display:grid;place-items:center;border:1px solid #244b4229;background:#fff9}
+svg.icon{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#stage{min-height:0;min-width:0;display:grid;place-items:center;position:relative;border-block:1px solid #45695833}
+#board{display:grid;grid-auto-rows:var(--u);position:relative;isolation:isolate}
+.square,.tile{font:700 min(calc(var(--u)*.62),36px)/1 var(--song);display:grid;place-items:center;position:relative;border-radius:16%;margin:1.5px;background:#fffcf0;box-shadow:0 2px 0 #c9bfa8,0 4px 8px #3c4f3415,inset 0 0 0 1px #d8cfb8}
+.square.hole{color:#155d54;background:#dfebe0;box-shadow:inset 0 1px 4px #43634c22,inset 0 0 0 1px #799c8c}
+.square.hole:empty:after{content:'';height:11%;aspect-ratio:1;background:#91aa99;border-radius:100%}
+.square.lit{background:#f7e6bd}
+.square.good{background:#c9e4cc;color:#225444}
+.square.bad{border-bottom:3px solid #c76946}
+.square.pick,.tile.pick{background:#b0492f;color:white;box-shadow:0 2px 0 #80321f,0 0 0 2px #ffedce}
+.square.pick:empty:after{background:#ffe8bb}
+.animal svg{width:93%;height:93%;position:absolute}
+#dock{min-width:0}
+#notice{min-height:35px;display:grid;place-items:center;text-align:center;font-weight:550;font-size:14px;color:#173c36;text-shadow:0 1px 3px white;letter-spacing:.3px}
+.tools{margin:0 auto 10px;gap:6px}
+.tools button,.tools span{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-height:40px;flex:1;border-radius:12px;font-size:14px;background:#fffaf0d6;border:1px solid #35574e33}
+.tools span{background:#234c46;color:#faf4dd;font-variant-numeric:tabular-nums}
+.tools button:last-child{color:#993d24}
+#tray{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:13px;background:linear-gradient(130deg,#285751,#163934);border-radius:21px;box-shadow:0 6px 16px #183f3925,inset 0 0 0 5px #234843,inset 0 0 0 6px #ffffff2b}
+.tile{font-size:clamp(22px,3.35vh,30px);height:clamp(36px,5.7dvh,54px);border-radius:9px;box-shadow:0 3px 0 #cabc9e,inset 0 0 0 1px #f7f0d9;margin:0 0 2px}
+aside{color:#345752;text-align:center;font-size:11px;margin-top:9px}
+dialog{color:var(--ink);width:min(91%,364px);border:1px solid #e8d9bb;border-radius:24px;padding:23px;background:var(--paper);box-shadow:0 20px 70px #10292340;max-height:90dvh}
+dialog::backdrop{background:#112e2b75;backdrop-filter:blur(4px)}
+h2{font:700 26px var(--song);margin:5px 0 9px}p{line-height:1.75;margin:12px 0}
+strong{color:var(--rust)}.action{background:#25534b;color:white;width:100%;min-height:48px;border-radius:13px;margin-top:10px}
+.light{background:#e2eadf;color:var(--ink)}
+#win,#zoom{text-align:center}#win small{letter-spacing:4px;color:var(--rust)}
+#zpic svg{width:132px;margin-top:15px}#zpic{font:700 42px var(--song)}
+#stamp{display:inline-block;font:bold 22px/1.1 var(--song);border:3px double var(--rust);color:var(--rust);transform:rotate(-9deg);border-radius:8px;padding:6px;margin:0 0 12px}
+#list{line-height:1.9;font:600 18px/1.8 var(--song);display:grid;grid-template-columns:1fr 1fr;letter-spacing:2px}
+input{accent-color:#22534c;width:19px;height:19px;vertical-align:middle}
+#bird{width:73px;height:51px;margin-left:10px}
+@media(max-height:730px){header{height:46px}main{gap:3px}#notice{min-height:29px;font-size:13px}.tools{margin-bottom:5px}.tile{height:36px}#tray{gap:5px;padding:10px}aside{margin-top:4px}}
+@media(max-width:360px){#bird{display:none}.tools button{font-size:13px;gap:1px}}
+@media(min-width:760px),(orientation:landscape) and (min-width:510px){
+ main{max-width:1020px;grid-template-columns:minmax(0,1.38fr) minmax(230px,1fr);grid-template-rows:auto 1fr;column-gap:24px;min-height:320px}
+ header{grid-column:1/-1}#stage{height:100%;max-height:680px;align-self:center;border-bottom:none}#dock{align-self:center}#notice{min-height:46px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ main{padding-block:4px;gap:3px 14px}header{height:38px}h1{font-size:25px}#bird,aside{display:none}nav button{height:34px;width:34px}.tile{height:clamp(30px,10dvh,44px);font-size:21px}.tools button,.tools span{min-height:32px;font-size:12px;gap:1px}#tray{padding:9px;gap:4px}#notice{min-height:32px;font-size:12px}
+}
+@media(orientation:portrait) and (max-height:760px){
+ #tray{grid-template-columns:repeat(6,1fr);gap:5px;padding:9px}
+ .tile{height:clamp(34px,6.2dvh,42px);font-size:22px}
+ .square{margin:1px}
+}
+@media(orientation:portrait) and (max-height:620px){
+ header{height:40px}#notice{font-size:12px;min-height:24px}aside{display:none}
+ .tools span,.tools button{min-height:34px}
+ main{padding-block:5px;gap:2px}
+}
+@media(max-height:400px) and (orientation:landscape){#tray{grid-template-columns:repeat(6,1fr)}}
+#hint.finish{background:var(--rust);color:#fff}
+main{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+@media(orientation:landscape) and (max-height:560px){
+ main{min-height:240px;padding-block:max(3px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom))}
+}
+@media(orientation:landscape) and (max-height:330px){
+ main{grid-template-rows:1fr;grid-template-columns:1fr 1fr;gap:10px}
+ header{position:absolute;top:4px;right:max(12px,env(safe-area-inset-right));width:44%;height:30px}
+ header h1{font-size:21px}
+ #dock{margin-top:34px}#notice{min-height:24px}.tools{margin-bottom:3px}
+ .tile{height:clamp(29px,12dvh,38px)}#tray{gap:3px;padding:7px}
+}
+button{-webkit-touch-callout:none}
+</style>
+<svg id="land" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+<path fill="#c4d5c3" opacity=".5" d="M0 180Q100 86 140 123T210 136L290 177Q330 190 435 190T634 152Q800 92 882 140L1000 87V600H0Z"/>
+<path fill="#83aa9e" opacity=".32" d="M0 119Q58 134 104 167T200 207T340 265L680 305Q780 251 854 200T1000 173V600H0Z"/>
+<path fill="#f3f2de" opacity=".52" d="M0 290L1000 247V600H0Z"/>
+<path fill="#528474" opacity=".3" d="M0 222Q90 240 164 311L410 462L670 408Q878 327 928 284L1000 256V600H0Z"/>
+<path fill="#326356" opacity=".24" d="M0 335Q70 340 220 452L518 586L740 490Q889 392 1000 366V600H0Z"/>
+</svg>
+<main>
+<header><div class=title><h1>拾字</h1><span class=seal>壹<br>辑</span>
+<svg id=bird viewBox="0 0 100 64" aria-hidden="true">
+<circle fill="#d97652" cx="65" cy="25" r="20"/>
+<path d="M2 62Q24 50 53 51L84 46M19 54L33 40M53 51L66 41" stroke="#4b5941" stroke-width="2" fill="none"/>
+<path fill="#577663" d="M31 44Q14 44 10 31Q26 32 31 44M22 55Q31 45 44 59Q30 62 22 55M65 49Q82 50 88 58Q72 58 65 49M67 48Q85 35 99 43Q90 49 67 48"/>
+<path fill="#183f39" d="M32 43L7 31L41 35Q49 14 61 24L66 31L74 35L65 36Q60 55 32 43"/>
+<path fill="#fff9e8" d="M40 44Q50 41 54 30L65 35Q59 53 40 44"/>
+<path fill="#718b75" d="M49 32Q42 46 26 37Z"/><circle cx="59" cy="29" r="1.6" fill="white"/>
+</svg></div>
+<div id=series></div>
+<nav><button aria-label=玩法 id=help></button><button aria-label=设置 id=prefs></button></nav></header>
+<section id=stage><div id=board></div></section>
+<section id=dock>
+<div id=notice role=status></div>
+<div class=tools><span id=count></span><button id=undo>撤销</button><button id=erase>清除</button><button id=hint>提示</button></div>
+<div id=tray></div>
+<aside>Created by ChatGPT &amp; Michael Huang</aside>
+</section>
+</main>
+<dialog id=panel><div class=row><h2 id=label></h2><button class=close aria-label=关闭 onclick="this.closest('dialog').close()">✕</button></div>
+<div id=rules><p>从左往右、从上往下，每四格组成一个成语。交叉处共用同一个字。</p><p><strong>点空格，再点汉字</strong>，反过来也行。字可以反复用，想改就直接替换。</p><p>整条填完才检查。绿色代表词库认得这个成语，交叉处还可能要改。橙线表示值得再想想。</p><p>点「提示」找突破口，再点一次揭晓一个字。可无限使用。遇到小动物，长按放大。</p></div>
+<div id=settings hidden><p><label><input type=checkbox id=reduce> 减少动效</label></p><button class="action light" onclick="shareGame()">分享给朋友</button><p id=storage></p><button class="action light" id=reset>清空本局填写</button><p>拾字 · 第一辑「耳熟能详」<br>20 局试玩版　V1.04<br>ChatGPT &amp; Michael Huang</p></div>
+<div id=resetAsk hidden><p>保留已通关记录，本局从头再来？</p><button class=action id=yes>重新开始本局</button></div>
+<button class=action id=ok>继续玩</button></dialog>
+<dialog id=zoom><div id=zpic></div><button class=action onclick="this.closest('dialog').close()">看清了</button></dialog>
+<dialog id=win><div id=stamp>妙手<br>成章</div><div><small id=chapter></small></div><h2 id=headline></h2><p id=sub></p><div id=list></div><button id=next class=action>再拾一局</button><button id=review class="action light">回看棋盘</button><button class="action light" onclick="shareGame()">分享给朋友</button></dialog>
+<script>
+const data={"levels":[{"id":1,"rank":1,"words":[["一心一意",[0,10,20,30]],["心乱如麻",[10,11,12,13]],["意气风发",[30,31,32,33]],["发扬光大",[33,43,53,63]],["气象万千",[31,41,51,61]]],"holes":[10,30,33,53,61],"tray":"意心云言雨千发光行","icons":""},{"id":2,"rank":1,"words":[["四面八方",[2,12,22,32]],["面红耳赤",[12,13,14,15]],["来日方长",[30,31,32,33]],["长生不老",[33,43,53,63]],["措手不及",[51,52,53,54]]],"holes":[12,14,30,32,53,63],"tray":"耳不平稳老风来方面","icons":""},{"id":3,"rank":2,"words":[["风平浪静",[31,32,33,34]],["平易近人",[32,42,52,62]],["夜深人静",[4,14,24,34]],["人来人往",[60,61,62,63]],["深入人心",[40,50,60,70]]],"holes":[14,32,34,40,61,62,63,70],"tray":"打心静深吹人上往来平","icons":""},{"id":4,"rank":2,"words":[["千山万水",[2,12,22,32]],["山清水秀",[12,13,14,15]],["水落石出",[32,33,34,35]],["出生入死",[35,45,55,65]],["落花流水",[33,43,53,63]],["青山绿水",[60,61,62,63]]],"holes":[12,13,32,33,43,45,60,63,65],"tray":"青风语言水清落死花生山","icons":""},{"id":5,"rank":2,"words":[["大惊小怪",[30,31,32,33]],["惊天动地",[31,41,51,61]],["少见多怪",[3,13,23,33]],["多才多艺",[23,24,25,26]],["地久天长",[61,62,63,64]],["见多识广",[15,25,35,45]]],"holes":[13,15,23,26,31,33,35,51,62,64],"tray":"艺左多见异长久怪惊识动同","icons":""},{"id":6,"rank":2,"words":[["天长地久",[2,12,22,32]],["长年累月",[12,13,14,15]],["久别重逢",[32,33,34,35]],["逢凶化吉",[35,45,55,65]],["别出心裁",[33,43,53,63]],["力不从心",[50,51,52,53]]],"holes":[12,15,32,33,34,45,50,53,63,65],"tray":"厚裁心重月高久力凶长吉别","icons":""},{"id":7,"rank":3,"words":[["无法无天",[30,31,32,33]],["绳之以法",[1,11,21,31]],["天南地北",[33,43,53,63]],["之乎者也",[11,12,13,14]],["南辕北辙",[61,62,63,64]]],"holes":[1,11,14,31,33,43,61,63],"tray":"绳际边日之也厚南法北高天","icons":""},{"id":8,"rank":3,"words":[["人山人海",[0,1,2,3]],["山高水长",[1,11,21,31]],["海阔天空",[3,13,23,33]],["空前绝后",[33,34,35,36]],["前所未有",[34,44,54,64]],["后来居上",[36,46,56,66]]],"holes":[1,3,13,31,33,35,44,46,56,64],"tray":"长往来海阔瞻所有空绝居山","icons":""},{"id":9,"rank":4,"words":[["一举一动",[0,10,20,30]],["举世闻名",[10,11,12,13]],["动人心弦",[30,31,32,33]],["心中有数",[32,42,52,62]],["有口难言",[52,53,54,55]],["名正言顺",[35,45,55,65]]],"holes":[10,12,30,32,35,52,53,55],"tray":"生口意举言名世心动有闻行","icons":""},{"id":10,"rank":2,"words":[["虎头蛇尾",[33,43,53,63]],["虎口拔牙",[33,34,35,36]],["摇头摆尾",[60,61,62,63]],["牛头马面",[51,61,71,81]],["羊入虎口",[4,14,24,34]]],"holes":[14,34,35,53,61,62,63,81],"tray":"龙摆口入拔头面尾虎蛇脑","icons":"牛马虎羊"},{"id":11,"rank":2,"words":[["东张西望",[0,10,20,30]],["张冠李戴",[10,11,12,13]],["望梅止渴",[30,31,32,33]],["止步不前",[32,42,52,62]],["前功尽弃",[62,63,64,65]]],"holes":[10,12,30,32,42,62,65],"tray":"李望步前走弃奔止南张","icons":""},{"id":12,"rank":2,"words":[["七上八下",[0,1,2,3]],["上下一心",[1,11,21,31]],["下不为例",[3,13,23,33]],["不约而同",[13,14,15,16]],["例行公事",[33,34,35,36]],["行云流水",[34,44,54,64]]],"holes":[1,3,13,14,16,21,34,36,44,64],"tray":"舌行不上云事下水嘴同一约","icons":""},{"id":13,"rank":3,"words":[["三头六臂",[40,41,42,43]],["头头是道",[31,41,51,61]],["左膀右臂",[13,23,33,43]],["道貌岸然",[61,62,63,64]],["左邻右舍",[13,14,15,16]],["左右逢源",[5,15,25,35]]],"holes":[13,15,16,23,35,41,43,51,61,64],"tray":"源头舍左道婆膀右是臂姑然","icons":""},{"id":14,"rank":2,"words":[["千方百计",[0,10,20,30]],["方兴未艾",[10,11,12,13]],["计上心来",[30,31,32,33]],["来龙去脉",[33,43,53,63]],["上天入地",[31,41,51,61]]],"holes":[10,12,30,31,32,43,61,63],"tray":"心脉军龙地怪上方未计奇","icons":""},{"id":15,"rank":3,"words":[["花好月圆",[30,31,32,33]],["好事多磨",[31,41,51,61]],["破镜重圆",[3,13,23,33]],["多此一举",[51,52,53,54]],["重于泰山",[23,24,25,26]],["破口大骂",[3,4,5,6]]],"holes":[4,6,13,23,25,31,33,51,52,54],"tray":"前下重好圆泰此镜口多举骂","icons":""},{"id":16,"rank":3,"words":[["鸡飞狗跳",[2,12,22,32]],["鸡犬不宁",[2,3,4,5]],["狗急跳墙",[30,31,32,33]],["急中生智",[31,41,51,61]],["宁死不屈",[5,15,25,35]],["生龙活虎",[51,52,53,54]]],"holes":[4,5,15,22,31,32,35,41,52,61],"tray":"中屈死蛋跳智宁狗打急龙不","icons":"鸡虎"},{"id":17,"rank":4,"words":[["不知不觉",[1,11,21,31]],["知足常乐",[11,12,13,14]],["自觉自愿",[30,31,32,33]],["自作自受",[32,42,52,62]],["自由自在",[50,51,52,53]],["自言自语",[30,40,50,60]]],"holes":[11,14,31,33,40,42,53],"tray":"愿作觉四言乐知在语三受日","icons":""},{"id":18,"rank":2,"words":[["风和日丽",[1,11,21,31]],["和颜悦色",[11,12,13,14]],["富丽堂皇",[30,31,32,33]],["富贵荣华",[30,40,50,60]],["皇亲国戚",[33,43,53,63]],["富国强兵",[52,53,54,55]]],"holes":[11,14,31,33,40,43,50,55,63],"tray":"荣晒色春和吹戚皇兵亲贵丽","icons":""},{"id":19,"rank":3,"words":[["无忧无虑",[30,31,32,33]],["忧心忡忡",[31,41,51,61]],["深思熟虑",[3,13,23,33]],["熟能生巧",[23,24,25,26]],["深入浅出",[3,4,5,6]],["巧夺天工",[26,36,46,56]]],"holes":[4,6,13,23,26,31,33,41],"tray":"出束远心谋拘巧熟思虑忧入","icons":""},{"id":20,"rank":3,"words":[["大手大脚",[0,1,2,3]],["手到擒来",[1,11,21,31]],["脚踏实地",[3,13,23,33]],["踏破铁鞋",[13,14,15,16]],["地大物博",[33,34,35,36]],["博大精深",[36,46,56,66]]],"holes":[1,3,14,16,23,31,34,36,46,66],"tray":"手摆破鞋实脚深大博摇来起","icons":""}],"bank":["一上一下","一举一动","一举两得","一举成名","一五一十","一分一秒","一叶知秋","一唱一和","一字一句","一左一右","一张一弛","一心一德","一心一意","一手一脚","一朝一夕","一来一往","一模一样","一点一滴","一生一世","一箭双雕","一草一木","一见如故","一见钟情","一言一行","一长一短","七上八下","七嘴八舌","三头六臂","三姑六婆","三心二意","上下一心","上天入地","上行下效","下不为例","不三不四","不可思议","不欢而散","不由自主","不知不觉","不知所措","不约而同","世外桃源","东奔西走","东张西望","为所欲为","举一反三","举世闻名","举手之劳","举足轻重","久别重逢","久而久之","之乎者也","乐不思蜀","乐在其中","乐极生悲","九牛一毛","乱七八糟","乱作一团","事半功倍","井井有条","井底之蛙","人云亦云","人人皆知","人前人后","人声鼎沸","人尽其才","人山人海","人心所向","人来人往","人杰地灵","人见人爱","仁至义尽","以身作则","传宗接代","例行公事","兔死狐悲","兔死狗烹","入木三分","八仙过海","出生入死","别出心裁","前功尽弃","前所未有","力不从心","力大无穷","动人心弦","动如脱兔","动手动脚","十万火急","千丝万缕","千军万马","千变万化","千奇百怪","千家万户","千山万水","千方百计","千真万确","千秋万代","千言万语","千辛万苦","南来北往","南辕北辙","博大精深","发扬光大","口是心非","口若悬河","合情合理","同心协力","名不虚传","名列前茅","名正言顺","后来居上","和气生财","和颜悦色","和风细雨","四平八稳","四通八达","四面八方","四面楚歌","国色天香","地久天长","地大物博","地广人稀","多如牛毛","多才多艺","多此一举","夜深人静","大公无私","大功告成","大同小异","大呼小叫","大惊失色","大惊小怪","大手大脚","大摇大摆","大显身手","大材小用","大街小巷","大题小做","天南地北","天崩地裂","天昏地暗","天经地义","天罗地网","天翻地覆","天衣无缝","天长地久","天长日久","天香国色","天高地厚","头头是道","头破血流","好事多磨","宁死不屈","守口如瓶","守株待兔","实事求是","富丽堂皇","富可敌国","富国强兵","富贵荣华","寸步难行","对牛弹琴","少见多怪","山明水秀","山清水秀","山高水远","山高水长","左右为难","左右逢源","左膀右臂","左邻右舍","左顾右盼","巧夺天工","常来常往","平分秋色","平易近人","年年有余","年轻力壮","异想天开","张冠李戴","张牙舞爪","弦外之音","心中有数","心乱如麻","心口如一","心安理得","心平气和","心心相印","心急如火","心急如焚","心想事成","心慌意乱","心服口服","心满意足","心灵手巧","心甘情愿","心直口快","心神不宁","心花怒放","忧心忡忡","快马加鞭","思前想后","急中生智","悬崖勒马","惊天动地","意气风发","戴罪立功","手到擒来","才高八斗","拳打脚踢","持之以恒","措手不及","摇头摆尾","放虎归山","方兴未艾","无动于衷","无声无息","无影无踪","无忧无虑","无情无义","无拘无束","无时无刻","无法无天","无穷无尽","无边无际","日新月异","日行千里","易如反掌","星星之火","是非分明","月下老人","月明星稀","有口无心","有口难言","有声有色","望子成龙","望梅止渴","望眼欲穿","李代桃僵","来之不易","来去自如","来日方长","来者不拒","来龙去脉","止步不前","死里逃生","气象万千","水到渠成","水火无情","水落石出","沾沾自喜","海底捞针","海枯石烂","海阔天空","深不可测","深入人心","深入浅出","深思熟虑","深谋远虑","清清楚楚","熟能生巧","熟视无睹","熟门熟路","牛头马面","物美价廉","狗急跳墙","生机勃勃","生龙活虎","画蛇添足","皇亲国戚","目不转睛","直来直去","眉开眼笑","瞻前顾后","知足常乐","石破天惊","破口大骂","破釜沉舟","破镜重圆","破门而入","磨刀霍霍","秀外慧中","空前绝后","立竿见影","红红火火","绳之以法","羊入虎口","耳目一新","脚踏实地","自作自受","自由自在","自相矛盾","自觉自愿","自言自语","自高自大","色厉内荏","色彩斑斓","花前月下","花好月圆","落花流水","虎口拔牙","虎头虎脑","虎头蛇尾","虚张声势","行云流水","见多识广","言不由衷","言行一致","计上心来","计日可待","赤手空拳","走投无路","走马观花","足智多谋","踏破铁鞋","身强力壮","迫不及待","逢凶化吉","道听途说","道貌岸然","里应外合","重于泰山","重见天日","金碧辉煌","长年累月","长生不老","长话短说","闻风丧胆","闻鸡起舞","青山绿水","面红耳赤","风吹日晒","风吹浪打","风吹草动","风吹雨打","风和日丽","风平浪静","风花雪月","风起云涌","风风雨雨","马到成功","高枕无忧","鸡犬不宁","鸡飞狗跳","鸡飞蛋打","麻木不仁","黑白分明"]};
+'use strict'
+const $=id=>document.getElementById(id)
+const icons={
+help:'M8.5 8a3.5 3.5 0 1 1 5 3.2Q12 12 12 14M12 18v.1',
+prefs:'M4 8h4m4 0h8M4 16h9m4 0h3M8 8a2 2 0 1 0 4 0a2 2 0 1 0-4 0M13 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+undo:'M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-4',
+erase:'M4 16l10-12 7 6-8 10H8zM9 10l7 6M12 20h9',
+hint:'M9 16c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8ZM10 20h4'}
+for(const [id,d] of Object.entries(icons))$(id).insertAdjacentHTML('afterbegin','<svg class=icon viewBox="0 0 24 24" aria-hidden=true><path d="'+d+'"/></svg>')
+const animals={
+鸡:'<path fill="#d4452c" d="M18 18Q8 3 24 8Q31 -4 37 8Q54 2 46 20Z"/><ellipse cx="32" cy="49" rx="8" ry="13" fill="#db4726"/><ellipse cx="32" cy="32" rx="24" ry="21" fill="#fffbea"/><path fill="#ffad16" d="M24 41L32 35L40 41L32 47Z"/>',
+虎:'<g fill="#e68c2d"><circle cx="12" cy="13" r="9"/><circle cx="52" cy="13" r="9"/><rect x="6" y="9" width="52" height="48" rx="22"/></g><path fill="#392519" d="M7 24l12 5-12 3m50-8-12 5 12 3M7 37l12 2-9 5m47-7-12 2 9 5"/><path stroke-width="3.5" d="M21 12h22M32 12v14M25 19h14M23 25h18"/><ellipse cx="32" cy="46" rx="15" ry="10" fill="ivory"/><path d="M28 42h8l-4 4Z" fill="#312421"/>',
+牛:'<path fill="#ffc359" d="M18 25Q0 26 3 3Q9 15 22 11M46 25Q64 26 61 3Q55 15 42 11"/><path fill="#92603e" d="M21 20Q0 12 2 23Q6 32 21 26M43 20Q64 12 62 23Q58 32 43 26"/><rect fill="#fff8e2" x="11" y="11" width="42" height="44" rx="17"/><path fill="#45362c" d="M14 19Q22 9 28 14Q24 34 12 32Z"/><rect fill="#efb097" x="10" y="38" width="44" height="21" rx="10"/><path stroke-width="5" d="M24 46v3M40 46v3"/>',
+羊:'<path fill="#c78b53" d="M17 11Q0 10 2 30Q9 45 17 30M47 11Q64 10 62 30Q55 45 47 30"/><ellipse fill="#f6d7aa" cx="32" cy="36" rx="19" ry="23"/><path fill="ivory" d="M9 25Q3 12 16 12Q16 0 28 6Q40-1 46 10Q62 10 55 25Q49 32 42 24Q31 33 22 24Q14 31 9 25"/><path d="M28 45l4 3 4-3M32 48v4"/>',
+马:'<path fill="#503128" d="M39 10Q62 10 60 57L34 56Z"/><path fill="#be7848" d="M14 39L23 17L19 3L31 12L43 3L41 17Q56 27 45 48L29 59L9 50Z"/><path fill="#ffe0b2" d="M10 38Q29 35 34 49Q32 63 12 57Q1 54 10 38"/><path fill="#432d22" d="M41 13Q24 9 15 28Q32 26 41 13Z"/><circle cx="15" cy="46" r="2.5"/>'
+}
+function animal(c){
+ return '<svg viewBox="0 0 64 64" stroke="#392a23" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none">'+animals[c]+'<g fill="#29231d"><circle cx="22" cy="33" r="2.4"/>'+(c==='马'?'':'<circle cx="42" cy="33" r="2.4"/>')+'</g></svg>'
+}
+const K='shizi.trial.1',bank=new Set(data.bank),levels=data.levels
+let state={seen:[],reduce:matchMedia('(prefers-reduced-motion: reduce)').matches},persist=true
+try{let raw=JSON.parse(localStorage.getItem(K));if(raw&&levels[raw.index]&&Array.isArray(raw.seen))state=raw}catch{persist=false}
+function save(){try{localStorage.setItem(K,JSON.stringify(state))}catch{persist=false}}
+let level,answers,rows,cols,selected,letter,helpAt,finished,hold,endTimer
+const has=k=>level.holes.includes(k)
+const value=k=>has(k)?state.fill[k]||'':answers[k]
+const word=line=>line.map(value).join('')
+const cell=k=>$('s'+k)
+const message=s=>$('notice').textContent=s
+function draw(){
+ const before=levels[state.index]
+ if(state.seen.length===levels.length)state.seen=[]
+ let options=levels.map((l,i)=>i).filter(i=>!state.seen.includes(i)&&levels[i]!==before)
+ // Keep longer chains apart, including at the end of a pack.
+ const hard=options.filter(i=>levels[i].rank>=3)
+ const easy=options.filter(i=>levels[i].rank<3)
+ if(!before)options=easy.filter(i=>levels[i].rank===1)
+ else if(before.rank>=3&&easy.length)options=easy
+ else if(hard.length&&hard.length>=easy.length)options=hard
+ let recent=state.seen.slice(-3).flatMap(i=>levels[i].words.map(([w])=>w))
+ let fresh=options.filter(i=>levels[i].words.every(([w])=>!recent.includes(w)))
+ if(fresh.length)options=fresh
+ state.index=options[Math.floor(Math.random()*options.length)]
+ state.fill={};state.history=[];save();mount()
+}
+function fit(){
+ const box=$('stage')
+ $('board').style.setProperty('--u',Math.min(67,Math.floor(Math.min((box.clientWidth-2)/cols,(box.clientHeight-4)/rows)))+'px')
+}
+function mount(){
+ clearTimeout(endTimer);clearTimeout(hold)
+ level=levels[state.index];answers={};selected=letter=helpAt=null
+ for(let [w,line] of level.words)line.forEach((k,i)=>answers[k]=w[i])
+ finished=state.seen.includes(state.index)
+ let ids=Object.keys(answers).map(Number)
+ cols=Math.max(...ids.map(k=>k%10))+1;rows=Math.floor(Math.max(...ids)/10)+1
+ $('board').replaceChildren();$('tray').replaceChildren()
+ $('board').style.gridTemplateColumns='repeat('+cols+',var(--u))'
+ for(let k of ids){
+  let c=answers[k],icon=level.icons.includes(c)&&!has(k)&&!finished
+  let b=document.createElement(has(k)||icon?'button':'div')
+  b.id='s'+k;b.className='square';b.style.gridArea=(Math.floor(k/10)+1)+' / '+(k%10+1)
+  if(has(k))b.onclick=()=>chooseCell(k)
+  else if(icon){
+   b.innerHTML=animal(c);b.classList.add('animal');b.ariaLabel='长按查看动物'
+   const expand=()=>{$('zpic').innerHTML=animal(c)+'<div>'+c+'</div>';if(!$('zoom').open)$('zoom').showModal()}
+   b.onpointerdown=()=>{clearTimeout(hold);hold=setTimeout(expand,430)}
+   b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(hold)
+   b.onclick=expand;b.oncontextmenu=e=>e.preventDefault()
+  }else b.textContent=c
+  $('board').append(b)
+ }
+ for(let c of level.tray){
+  let b=document.createElement('button');b.textContent=c;b.className='tile';b.onclick=()=>chooseLetter(c);$('tray').append(b)
+ }
+ $('series').textContent='第 '+(state.seen.length+(finished?0:1))+' / '+levels.length+' 局'
+ $('reduce').checked=state.reduce
+ $('hint').lastChild.textContent=finished?'结算':'提示'
+ paint();fit()
+ message(finished?'已完成 · 点结算继续':level.icons?'点小动物，可以放大看':'点空格，再点字 · 字可重复用')
+}
+function mark(){
+ for(let b of $('tray').children)b.classList.toggle('pick',b.textContent===letter)
+ let focus=new Set(level.words.filter(([,a])=>a.includes(selected)).flatMap(([,a])=>a))
+ for(let k in answers){
+  let b=cell(k);b.classList.toggle('lit',focus.has(+k));b.classList.toggle('pick',+k===selected)
+ }
+}
+function chooseCell(k){
+ if(finished)return
+ if(letter)return put(k,letter)
+ helpAt=null;selected=selected===k?null:k;mark()
+ message(selected===null?'点空格，再点字 · 字可重复用':value(k)?'选字替换，或点清除':'从下方选一个字')
+}
+function chooseLetter(c){
+ if(finished)return
+ if(selected!==null)return put(selected,c)
+ helpAt=null;letter=letter===c?null:c;mark()
+ message(letter?'把「'+letter+'」填到哪一格？':'点空格，再点字 · 字可重复用')
+}
+function paint(){
+ let valid=[],wrong=[]
+ for(let [,line] of level.words){
+  let s=word(line)
+  if(s.length===4)(bank.has(s)?valid:wrong).push(line)
+ }
+ let good=new Set(valid.flat()),bad=new Set(wrong.flat())
+ for(let k in answers){
+  let b=cell(k)
+  if(has(+k)){
+   b.textContent=value(+k);b.className='square hole'
+   b.ariaLabel='第'+(Math.floor(k/10)+1)+'行第'+(+k%10+1)+'列 '+(value(+k)||'空格')
+  }
+  b.classList.toggle('good',good.has(+k));b.classList.toggle('bad',bad.has(+k))
+ }
+ $('count').textContent=valid.length+' / '+level.words.length+' 词'
+ $('hint').classList.toggle('finish',finished)
+ $('undo').disabled=finished||!state.history.length
+ $('erase').disabled=finished
+ mark()
+ return {valid,wrong}
+}
+function turnIcon(b,c,n){
+ b.onclick=b.onpointerdown=null
+ function reveal(){b.textContent=c;b.classList.remove('animal');b.ariaLabel=c}
+ if(state.reduce||!b.animate)return reveal()
+ const a=b.animate([{transform:'translateY(0)'},{transform:'translateY(-6px) scale(1.07)'},{transform:'scaleX(0)'}],{duration:215,delay:n*135,fill:'forwards'})
+ a.onfinish=()=>{a.cancel();reveal();b.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],180)}
+}
+function pulse(b,delay=0){
+ if(!state.reduce&&b.animate)b.animate([{transform:'scale(1)'},{transform:'scale(1.12)',background:'#f5d38f',offset:.42},{transform:'scale(1)'}],{duration:375,delay})
+}
+function commit(){
+ selected=letter=helpAt=null;save();return paint()
+}
+function put(k,c){
+ if(finished||!has(k))return
+ if(value(k)===c){commit();message('可点其他空格继续');return}
+ state.history.push([k,value(k)]);if(state.history.length>150)state.history.shift()
+ state.fill[k]=c
+ let {valid,wrong}=commit(),made=valid.filter(a=>a.includes(k))
+ const solved=level.holes.every(i=>value(i)===answers[i])
+ if(solved){
+  finished=true;state.seen.push(state.index);save();paint()
+  $('hint').lastChild.textContent='结算'
+  message(level.icons?'字里藏趣 · 动物世界':'妙手成章 · 全部贯通')
+  let n=0
+  for(let b of $('board').children){
+   if(b.classList.contains('animal')){
+    turnIcon(b,answers[+b.id.slice(1)],n++)
+   }else pulse(b,(+b.id.slice(1)%10)*48)
+  }
+  endTimer=setTimeout(summary,state.reduce?0:Math.max(850,500+n*140));return
+ }
+ if(wrong.length)message('橙线处再想想，也可以点提示')
+ else if(made.length>1)message('一字连成两词！')
+ else if(made.length)message('「'+word(made[0])+'」成词了')
+ else message(c?'再看看相邻的字':'已清除')
+ made.forEach((line,j)=>line.forEach((k,i)=>pulse(cell(k),j*130+i*66)))
+}
+function summary(){
+ clearTimeout(endTimer)
+ if($('panel').open)$('panel').close()
+ if($('win').open)return
+ let all=state.seen.length===levels.length
+ $('chapter').textContent='耳熟能详 · '+state.seen.length+' / '+levels.length
+ $('headline').textContent=level.icons?'字里藏趣 · 动物世界':all?'二十局圆满':'横竖都对了'
+ $('sub').textContent=level.icons?[...level.icons].join('、')+'，都藏在字里。':all?'第一辑试玩结束，感谢你来拾字。':'这一局，拾得 '+level.words.length+' 个成语。'
+ $('list').replaceChildren()
+ level.words.forEach(([w])=>{let b=document.createElement('span');b.textContent=w;$('list').append(b)})
+ $('next').textContent=all?'重新洗牌':'再拾一局'
+ $('win').showModal()
+}
+$('next').onclick=()=>{$('win').close();draw()}
+$('review').onclick=()=>{$('win').close();message('点「结算」回到通关页')}
+$('undo').onclick=()=>{
+ let item=state.history.pop();if(!item)return
+ state.fill[item[0]]=item[1];commit();message('已撤销一步')
+}
+$('erase').onclick=()=>{
+ if(selected!==null&&value(selected))put(selected,'')
+ else message('先点一个想清除的字')
+}
+$('hint').onclick=()=>{
+ if(finished)return summary()
+ if(helpAt!==null)return put(helpAt,answers[helpAt])
+ // Offer a constrained crossing first. Do not spoil a single letter on the first tap.
+ let pending=level.words.filter(([w,a])=>word(a)!==w)
+ let weight=([w,a])=>a.filter(k=>value(k)!==answers[k]).length+3*data.bank.filter(t=>a.every((k,i)=>value(k)?value(k)===t[i]:level.tray.includes(t[i]))).length
+ pending.sort((a,b)=>weight(a)-weight(b))
+ let line=pending[0][1]
+ let choices=line.filter(k=>value(k)!==answers[k])
+ helpAt=choices.find(k=>pending.filter(([,a])=>a.includes(k)).length>1)??choices[0]
+ selected=helpAt;letter=null;mark()
+ message('先想想'+(line[1]-line[0]===1?'横':'竖')+'着的词 · 再点提示揭晓此字')
+}
+function panel(id,title){
+ for(let k of ['rules','settings','resetAsk'])$(k).hidden=k!==id
+ $('label').textContent=title
+ $('storage').textContent=persist?'自动保存在这台设备的当前浏览器里。':'当前环境不支持存档，关闭后进度会丢失。'
+ $('reset').hidden=finished
+ if(!$('panel').open)$('panel').showModal()
+}
+$('ok').onclick=()=>$('panel').close()
+$('prefs').onclick=()=>panel('settings','设置')
+$('help').onclick=()=>panel('rules','怎么玩')
+$('reset').onclick=()=>panel('resetAsk','重新开始')
+$('yes').onclick=()=>{state.fill={};state.history=[];save();mount();$('panel').close()}
+$('reduce').onchange=e=>{state.reduce=e.target.checked;save()}
+new ResizeObserver(()=>requestAnimationFrame(fit)).observe($('stage'))
+if(levels[state.index])mount();else draw()
+
+async function shareGame(){
+ const url='https://huangjincheng888.github.io/shizi/'
+ try{
+  if(navigator.share){await navigator.share({title:'拾字 · 耳熟能详',text:'来玩一局成语纵横吧！',url});return}
+ }catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);alert('游戏链接已复制，可以发给朋友了。')}
+ catch{prompt('复制链接发给朋友',url)}
+}
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+</script></html>
