@@ -14,7 +14,19 @@ const animals={
 羊:'<path fill="#c78b53" d="M17 11Q0 10 2 30Q9 45 17 30M47 11Q64 10 62 30Q55 45 47 30"/><ellipse fill="#f6d7aa" cx="32" cy="36" rx="19" ry="23"/><path fill="ivory" d="M9 25Q3 12 16 12Q16 0 28 6Q40-1 46 10Q62 10 55 25Q49 32 42 24Q31 33 22 24Q14 31 9 25"/><path d="M28 45l4 3 4-3M32 48v4"/>',
 马:'<path fill="#503128" d="M39 10Q62 10 60 57L34 56Z"/><path fill="#be7848" d="M14 39L23 17L19 3L31 12L43 3L41 17Q56 27 45 48L29 59L9 50Z"/><path fill="#ffe0b2" d="M10 38Q29 35 34 49Q32 63 12 57Q1 54 10 38"/><path fill="#432d22" d="M41 13Q24 9 15 28Q32 26 41 13Z"/><circle cx="15" cy="46" r="2.5"/>'
 }
+const symbols={
+ 水:'<path fill="#65bdda" d="M32 4C29 15 11 29 11 41a21 20 0 0 0 42 0C53 29 35 15 32 4Z"/><path stroke="#fff" stroke-width="5" d="M20 39q-1 8 6 11"/>',
+ 火:'<path fill="#ec6735" d="M29 3Q47 17 41 30L51 21C70 69 2 73 11 32L20 38Q18 30 29 3Z"/><path fill="#ffd361" d="M32 30Q39 44 42 46C42 62 22 62 22 48Z"/>',
+ 日:'<path stroke="#d17627" stroke-width="4" d="M32 2v7m0 46v7M2 32h7m46 0h7M10 10l5 5m34 34 5 5m-44 0 5-5m34-34 5-5"/><circle cx="32" cy="32" r="17" fill="#ffc443"/>',
+ 月:'<path fill="#efb849" d="M44 6A27 27 0 1 0 59 43A24 24 0 0 1 44 6Z"/>',
+ 花:'<g fill="#f4a497">'+[0,72,144,216,288].map(a=>'<ellipse transform="rotate('+a+' 32 32)" cx="32" cy="16" rx="11" ry="13"/>').join('')+'</g><circle fill="#ffd479" cx="32" cy="32" r="9"/>',
+ 鸟:'<path fill="#4e9e96" d="M3 27L18 35Q23 3 44 12L53 22Q54 58 20 49Z"/><path fill="#ffac38" d="M52 18L62 25H52Z"/><path fill="#eae7bc" d="M15 39Q30 27 38 32Q33 50 15 39Z"/><circle cx="41" cy="22" r="2"/><path d="M29 51v7m8-7v7"/>',
+ 鼠:'<g fill="#aaa6b3"><circle cx="14" cy="16" r="12"/><circle cx="50" cy="16" r="12"/><path d="M10 32Q32-1 54 32Q51 51 32 58Q13 51 10 32Z"/></g><path d="M2 36l20 8M3 49l20-1M62 36l-20 8m19 5-20-1"/><g fill="#28222b"><circle cx="24" cy="32" r="2"/><circle cx="40" cy="32" r="2"/><ellipse cx="32" cy="48" rx="5" ry="4"/></g>',
+ 狗:'<path fill="#dd9948" d="M12 39Q5 13 32 11Q59 13 52 39Q47 58 32 58Q17 58 12 39Z"/><path fill="#75442e" d="M18 13Q0 11 3 43Q18 48 18 13M46 13Q64 11 61 43Q46 48 46 13"/><ellipse cx="32" cy="45" rx="12" ry="9" fill="ivory"/><g fill="#28222b"><circle cx="24" cy="31" r="2"/><circle cx="40" cy="31" r="2"/><ellipse cx="32" cy="42" rx="5" ry="3"/></g>'
+}
+for(const [i,c] of [...'一二三四五六七八九十'].entries())symbols[c]='<text x="32" y="49" text-anchor="middle" fill="#924228" stroke="none" font-size="47" font-family="sans-serif" font-weight="700">'+(i+1)+'</text>'
 function animal(c){
+ if(symbols[c])return '<svg viewBox="0 0 64 64" stroke="#392a23" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none">'+symbols[c]+'</svg>'
  return '<svg viewBox="0 0 64 64" stroke="#392a23" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none">'+animals[c]+'<g fill="#29231d"><circle cx="22" cy="33" r="2.4"/>'+(c==='马'?'':'<circle cx="42" cy="33" r="2.4"/>')+'</g></svg>'
 }
 const K='shizi.trial.1',bank=new Set(data.bank),levels=data.levels
@@ -34,9 +46,11 @@ function draw(){
  // Keep longer chains apart, including at the end of a pack.
  const hard=options.filter(i=>levels[i].rank>=3)
  const easy=options.filter(i=>levels[i].rank<3)
- if(!before)options=easy.filter(i=>levels[i].rank===1)
- else if(before.rank>=3&&easy.length)options=easy
+ if(!before&&easy.some(i=>levels[i].rank===1))options=easy.filter(i=>levels[i].rank===1)
+ else if(before?.rank>=3&&easy.length)options=easy
  else if(hard.length&&hard.length>=easy.length)options=hard
+ const cool=options.filter(i=>!(levels[i].rank===4&&state.seen.slice(-4).some(j=>levels[j].rank===4))&&!(levels[i].icons&&state.seen.slice(-3).some(j=>levels[j].icons)))
+ if(cool.length)options=cool
  let recent=state.seen.slice(-3).flatMap(i=>levels[i].words.map(([w])=>w))
  let fresh=options.filter(i=>levels[i].words.every(([w])=>!recent.includes(w)))
  if(fresh.length)options=fresh
@@ -62,7 +76,7 @@ function mount(){
   b.id='s'+k;b.className='square';b.style.gridArea=(Math.floor(k/10)+1)+' / '+(k%10+1)
   if(has(k))b.onclick=()=>chooseCell(k)
   else if(icon){
-   b.innerHTML=animal(c);b.classList.add('animal');b.ariaLabel='长按查看动物'
+   b.innerHTML=animal(c);b.classList.add('animal');b.ariaLabel='长按查看图案'
    const expand=()=>{$('zpic').innerHTML=animal(c)+'<div>'+c+'</div>';if(!$('zoom').open)$('zoom').showModal()}
    b.onpointerdown=()=>{clearTimeout(hold);hold=setTimeout(expand,430)}
    b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(hold)
@@ -77,7 +91,7 @@ function mount(){
  $('reduce').checked=state.reduce
  $('hint').lastChild.textContent=finished?'结算':'提示'
  paint();fit()
- message(finished?'已完成 · 点结算继续':level.icons?'点小动物，可以放大看':'点空格，再点字 · 字可重复用')
+ message(finished?'已完成 · 点结算继续':level.icons?'点图案，可以放大看':'点空格，再点字 · 字可重复用')
 }
 function mark(){
  for(let b of $('tray').children)b.classList.toggle('pick',b.textContent===letter)
@@ -143,7 +157,7 @@ function put(k,c){
  if(solved){
   finished=true;state.seen.push(state.index);save();paint()
   $('hint').lastChild.textContent='结算'
-  message(level.icons?'字里藏趣 · 动物世界':'妙手成章 · 全部贯通')
+  message(level.icons?'字里藏趣 · '+(level.theme||'动物世界'):'妙手成章 · 全部贯通')
   let n=0
   for(let b of $('board').children){
    if(b.classList.contains('animal')){
@@ -164,8 +178,8 @@ function summary(){
  if($('win').open)return
  let all=state.seen.length===levels.length
  $('chapter').textContent='耳熟能详 · '+state.seen.length+' / '+levels.length
- $('headline').textContent=level.icons?'字里藏趣 · 动物世界':all?'二十局圆满':'横竖都对了'
- $('sub').textContent=level.icons?[...level.icons].join('、')+'，都藏在字里。':all?'第一辑试玩结束，感谢你来拾字。':'这一局，拾得 '+level.words.length+' 个成语。'
+ $('headline').textContent=level.icons?'字里藏趣 · '+(level.theme||'动物世界'):all?'百局圆满':'横竖都对了'
+ $('sub').textContent=level.icons?[...level.icons].join('、')+'，都藏在字里。':all?'第一辑完成，感谢你来拾字。':'这一局，拾得 '+level.words.length+' 个成语。'
  $('list').replaceChildren()
  level.words.forEach(([w])=>{let b=document.createElement('span');b.textContent=w;$('list').append(b)})
  $('next').textContent=all?'重新洗牌':'再拾一局'
@@ -195,23 +209,33 @@ $('hint').onclick=()=>{
  message('先想想'+(line[1]-line[0]===1?'横':'竖')+'着的词 · 再点提示揭晓此字')
 }
 function panel(id,title){
- for(let k of ['rules','settings','resetAsk'])$(k).hidden=k!==id
+ for(let k of ['rules','settings','resetAsk','oldAsk'])$(k).hidden=k!==id
  $('label').textContent=title
  $('storage').textContent=persist?'自动保存在这台设备的当前浏览器里。':'当前环境不支持存档，关闭后进度会丢失。'
  $('reset').hidden=finished
+ $('skip20').hidden=Array.from({length:20},(_,i)=>i).every(i=>state.seen.includes(i))
  if(!$('panel').open)$('panel').showModal()
 }
 $('ok').onclick=()=>$('panel').close()
 $('prefs').onclick=()=>panel('settings','设置')
 $('help').onclick=()=>panel('rules','怎么玩')
+$('skip20').onclick=()=>panel('oldAsk','接着玩新增的 80 局')
+$('oldYes').onclick=()=>{
+ $('panel').close()
+ const previous=Array.from({length:20},(_,i)=>i)
+ state.seen=Array.from(new Set([...previous,...state.seen]))
+ if(state.index<20)draw()
+ else {save();mount()}
+}
 $('reset').onclick=()=>panel('resetAsk','重新开始')
 $('yes').onclick=()=>{state.fill={};state.history=[];save();mount();$('panel').close()}
 $('reduce').onchange=e=>{state.reduce=e.target.checked;save()}
 new ResizeObserver(()=>requestAnimationFrame(fit)).observe($('stage'))
 if(levels[state.index])mount();else draw()
+if(location.protocol==='file:')for(const b of document.querySelectorAll('[onclick="shareGame()"]'))b.hidden=true
 
 async function shareGame(){
- const url='https://huangjincheng888.github.io/shizi/'
+ const url=location.href.split('#')[0].split('?')[0]
  try{
   if(navigator.share){await navigator.share({title:'拾字 · 耳熟能详',text:'来玩一局成语纵横吧！',url});return}
  }catch(e){if(e.name==='AbortError')return}

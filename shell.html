@@ -83,6 +83,14 @@ main{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-i
  .tile{height:clamp(29px,12dvh,38px)}#tray{gap:3px;padding:7px}
 }
 button{-webkit-touch-callout:none}
+header,header *{white-space:nowrap}
+header{container-type:inline-size}
+h1{font-size:clamp(24px,8cqw,33px)}
+#series{letter-spacing:0;font-size:clamp(13px,3.8cqw,15px);font-variant-numeric:tabular-nums}
+#bird{width:clamp(36px,15cqw,68px);margin-left:4px}
+@container(max-width:344px){#bird{display:none}nav{gap:4px}nav button{width:36px;height:36px}}
+@media(max-width:410px){#bird{display:none}}
+@media(orientation:landscape) and (max-height:330px){header{min-width:223px}h1{font-size:21px}nav button{width:30px;height:30px}}
 </style>
 <svg id="land" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
 <path fill="#c4d5c3" opacity=".5" d="M0 180Q100 86 140 123T210 136L290 177Q330 190 435 190T634 152Q800 92 882 140L1000 87V600H0Z"/>
@@ -112,8 +120,9 @@ button{-webkit-touch-callout:none}
 </section>
 </main>
 <dialog id=panel><div class=row><h2 id=label></h2><button class=close aria-label=关闭 onclick="this.closest('dialog').close()">✕</button></div>
-<div id=rules><p>从左往右、从上往下，每四格组成一个成语。交叉处共用同一个字。</p><p><strong>点空格，再点汉字</strong>，反过来也行。字可以反复用，想改就直接替换。</p><p>整条填完才检查。绿色代表词库认得这个成语，交叉处还可能要改。橙线表示值得再想想。</p><p>点「提示」找突破口，再点一次揭晓一个字。可无限使用。遇到小动物，长按放大。</p></div>
-<div id=settings hidden><p><label><input type=checkbox id=reduce> 减少动效</label></p><button class="action light" onclick="shareGame()">分享给朋友</button><p id=storage></p><button class="action light" id=reset>清空本局填写</button><p>拾字 · 第一辑「耳熟能详」<br>20 局试玩版　V1.04<br>ChatGPT &amp; Michael Huang</p></div>
+<div id=rules><p>从左往右、从上往下，每四格组成一个成语。交叉处共用同一个字。</p><p><strong>点空格，再点汉字</strong>，反过来也行。字可以反复用，想改就直接替换。</p><p>整条填完才检查。绿色代表词库认得这个成语，交叉处还可能要改。橙线表示值得再想想。</p><p>点「提示」找突破口，再点一次揭晓一个字。可无限使用。遇到图案，长按放大。</p></div>
+<div id=settings hidden><p><label><input type=checkbox id=reduce> 减少动效</label></p><button class="action light" onclick="shareGame()">分享给朋友</button><button class="action light" id=skip20>已玩完前 20 局，接着玩</button><p id=storage></p><button class="action light" id=reset>清空本局填写</button><p>拾字 · 第一辑「耳熟能详」<br>100 局版　V1.10<br>ChatGPT &amp; Michael Huang</p></div>
+<div id=oldAsk hidden><p>本轮略过最初的 20 局。如果当前是旧题，未完成的填写将清空。已经玩过的新题和正在玩的新题会保留。</p><button class=action id=oldYes>确认接着玩</button></div>
 <div id=resetAsk hidden><p>保留已通关记录，本局从头再来？</p><button class=action id=yes>重新开始本局</button></div>
 <button class=action id=ok>继续玩</button></dialog>
 <dialog id=zoom><div id=zpic></div><button class=action onclick="this.closest('dialog').close()">看清了</button></dialog>

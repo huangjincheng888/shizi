@@ -2,15 +2,19 @@
 
 ## [📱 iPhone、安卓和电脑 · 点这里直接玩](https://huangjincheng888.github.io/shizi/)
 
-[下载 V1.04 离线单文件](https://github.com/huangjincheng888/shizi/releases/download/v1.04/Shizi-1.04.html) · [提交试玩反馈](https://github.com/huangjincheng888/shizi/issues)
+[下载 V1.10 离线单文件](https://github.com/huangjincheng888/shizi/releases/download/v1.10/Shizi-1.10.html) · [提交试玩反馈](https://github.com/huangjincheng888/shizi/issues)
 
 横着读是成语，竖着读也是成语。你刚填好的那一词，换个方向读，还对吗？
 
-**第一辑共 20 局**，一轮内随机抽取，不重复。不限时、不扣分，藏着两局动物彩蛋。
+**第一辑共 100 局**，包含 584 个不重复的成语和 12 局图标彩蛋。每轮随机抽题，不重复。不限时、不扣分。
+
+**玩过 20 局版？** 原先的 20 局全部保留。同一浏览器会沿用旧存档。若已玩完旧版，换了设备或重新洗过牌，可在右上角设置里点「已玩完前 20 局，接着玩」。确认后会跳过旧题，未完成的旧题填写会清空，新题进度保留。
+
+仍显示 20 局时，请联网打开 [V1.10 直达入口](https://huangjincheng888.github.io/shizi/v1.10.html)，无需清除存档。
 
 - 先点空格或先点字都行。备选字可以反复使用，用过不会消失。
 - 填满四格才检查。绿色表示组成了词库里的成语，橙线表示需要再想想。交叉处还可以改。
-- 点一下「提示」找到突破口，再点一次揭晓一个字。小动物看不清可以点开放大。
+- 点一下「提示」找到突破口，再点一次揭晓一个字。图案看不清可以点开放大。
 - 在设置或通关页点「分享给朋友」，只分享游戏链接。
 
 ### 离线和隐私
@@ -21,7 +25,9 @@
 
 ### 关卡制作
 
-用 Python 3.10+ 在仓库根目录运行。先用 `python arrange.py` 查看候选布局，定稿写入 layout.txt。运行 `python editor.py` 生成题库，再运行 `python pack.py` 验证并生成网页和离线单文件。请勿禁用 Python 断言。单独运行 `python verify.py` 可检查当前题库的连通性、答案和推导顺序。唯一解以随附词库和备选字为限。
+在仓库根目录使用 Python 3.10 或更新版本，无需安装依赖。运行 `python assemble.py` 合并原版 20 局与新增 80 局，再运行 `python pack.py` 生成网页与离线单文件。请保留 Python 断言。单独运行 `python verify.py` 可检查交叉关系、唯一解和推理顺序。唯一解以随附词库和备选字为限。
+
+`original.json`、`picked.json` 和 `bank.json` 分别保存首批关卡、新增关卡和成语词表。`compose.py` 用于辅助试排。`legacy/1.04` 存放旧版排题工具。浏览器只读取已经验证的固定关卡。
 
 ### 共同创作者
 
